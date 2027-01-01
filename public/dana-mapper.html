@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>قص وحفظ صور Dana بلمسة واحدة</title>
+<style>
+  body { font-family: Tahoma, Arial; background: #f5f3ff; margin: 0; padding: 16px; color: #1f2937; }
+  .bar { position: sticky; top: 0; z-index: 10; background: #fff; padding: 12px 16px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.08); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  select, input, button { padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
+  button { background: #6d28d9; color: #fff; border: none; cursor: pointer; font-weight: bold; }
+  button:hover { background: #5b21b6; }
+  .workspace { position: relative; display: inline-block; margin-top: 16px; user-select: none; border: 2px solid #ddd6fe; border-radius: 8px; overflow: hidden; background: #fff; }
+  #pageImg { display: block; max-width: 95vw; cursor: crosshair; }
+  #selBox { position: absolute; border: 3px dashed #ef4444; background: rgba(239,68,68,0.15); pointer-events: none; display: none; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <b>1. اختر الصفحة:</b>
+    <select id="pageSel" onchange="loadPage()"><option value='/images/dana-pages/cafes_page_10.png'>cafes_page_10.png</option>
+<option value='/images/dana-pages/cafes_page_3.png'>cafes_page_3.png</option>
+<option value='/images/dana-pages/cafes_page_4.png'>cafes_page_4.png</option>
+<option value='/images/dana-pages/cafes_page_5.png'>cafes_page_5.png</option>
+<option value='/images/dana-pages/cafes_page_6.png'>cafes_page_6.png</option>
+<option value='/images/dana-pages/cafes_page_7.png'>cafes_page_7.png</option>
+<option value='/images/dana-pages/cafes_page_8.png'>cafes_page_8.png</option>
+<option value='/images/dana-pages/cafes_page_9.png'>cafes_page_9.png</option>
+<option value='/images/dana-pages/landmarks_page_10.png'>landmarks_page_10.png</option>
+<option value='/images/dana-pages/landmarks_page_11.png'>landmarks_page_11.png</option>
+<option value='/images/dana-pages/landmarks_page_12.png'>landmarks_page_12.png</option>
+<option value='/images/dana-pages/landmarks_page_13.png'>landmarks_page_13.png</option>
+<option value='/images/dana-pages/landmarks_page_3.png'>landmarks_page_3.png</option>
+<option value='/images/dana-pages/landmarks_page_4.png'>landmarks_page_4.png</option>
+<option value='/images/dana-pages/landmarks_page_5.png'>landmarks_page_5.png</option>
+<option value='/images/dana-pages/landmarks_page_6.png'>landmarks_page_6.png</option>
+<option value='/images/dana-pages/landmarks_page_7.png'>landmarks_page_7.png</option>
+<option value='/images/dana-pages/landmarks_page_8.png'>landmarks_page_8.png</option>
+<option value='/images/dana-pages/landmarks_page_9.png'>landmarks_page_9.png</option>
+<option value='/images/dana-pages/malls_page_3.png'>malls_page_3.png</option>
+<option value='/images/dana-pages/malls_page_4.png'>malls_page_4.png</option>
+<option value='/images/dana-pages/restaurants_page_3.png'>restaurants_page_3.png</option>
+<option value='/images/dana-pages/restaurants_page_4.png'>restaurants_page_4.png</option>
+<option value='/images/dana-pages/restaurants_page_5.png'>restaurants_page_5.png</option>
+<option value='/images/dana-pages/restaurants_page_6.png'>restaurants_page_6.png</option>
+<option value='/images/dana-pages/restaurants_page_7.png'>restaurants_page_7.png</option>
+<option value='/images/dana-pages/restaurants_page_8.png'>restaurants_page_8.png</option></select>
+    <b>2. اسحب بالماوس فوق الصورة المطلوبة ثم اضغط حفظ:</b>
+    <input id="fileName" placeholder="اسم الملف (مثال: narikala)" value="place_1" />
+    <button onclick="downloadCrop()">⬇ حفظ الصورة المقصوصة</button>
+  </div>
+
+  <div class="workspace" id="wrap">
+    <img id="pageImg" draggable="false" />
+    <div id="selBox"></div>
+  </div>
+  <canvas id="cvs" style="display:none"></canvas>
+
+<script>
+const img = document.getElementById('pageImg');
+const box = document.getElementById('selBox');
+const wrap = document.getElementById('wrap');
+let startX = 0, startY = 0, dragging = false, rect = null, count = 1;
+
+function loadPage() {
+  img.src = document.getElementById('pageSel').value;
+  box.style.display = 'none';
+  rect = null;
+}
+
+wrap.addEventListener('mousedown', e => {
+  const r = img.getBoundingClientRect();
+  startX = e.clientX - r.left;
+  startY = e.clientY - r.top;
+  dragging = true;
+  box.style.left = startX + 'px';
+  box.style.top = startY + 'px';
+  box.style.width = '0px';
+  box.style.height = '0px';
+  box.style.display = 'block';
+});
+
+window.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  const r = img.getBoundingClientRect();
+  const curX = Math.max(0, Math.min(e.clientX - r.left, r.width));
+  const curY = Math.max(0, Math.min(e.clientY - r.top, r.height));
+  const x = Math.min(startX, curX);
+  const y = Math.min(startY, curY);
+  const w = Math.abs(curX - startX);
+  const h = Math.abs(curY - startY);
+  rect = { x, y, w, h, dispW: r.width, dispH: r.height };
+  box.style.left = x + 'px';
+  box.style.top = y + 'px';
+  box.style.width = w + 'px';
+  box.style.height = h + 'px';
+});
+
+window.addEventListener('mouseup', () => dragging = false);
+
+function downloadCrop() {
+  if (!rect || rect.w < 10 || rect.h < 10) return alert('اسحب بالماوس فوق الصورة أولاً لتحديدها');
+  const scaleX = img.naturalWidth / rect.dispW;
+  const scaleY = img.naturalHeight / rect.dispH;
+  const cvs = document.getElementById('cvs');
+  cvs.width = Math.round(rect.w * scaleX);
+  cvs.height = Math.round(rect.h * scaleY);
+  const ctx = cvs.getContext('2d');
+  ctx.drawImage(img, rect.x * scaleX, rect.y * scaleY, cvs.width, cvs.height, 0, 0, cvs.width, cvs.height);
+  const a = document.createElement('a');
+  const nameInput = document.getElementById('fileName');
+  a.download = (nameInput.value.trim() || 'photo') + '.jpg';
+  a.href = cvs.toDataURL('image/jpeg', 0.92);
+  a.click();
+  count++;
+  nameInput.value = 'place_' + count;
+}
+
+loadPage();
+</script>
+</body>
+</html>

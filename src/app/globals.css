@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+:root {
+  --brand-purple: #2A0E4D;
+  --brand-gold: #C9A227;
+  --brand-bg: #F6F2FA;
+  --brand-surface: #FFFFFF;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-background: var(--brand-bg);
+  --color-foreground: var(--brand-purple);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html, body {
+  background-color: #F6F2FA;
+  color: #2A0E4D;
+  scroll-behavior: smooth;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F6F2FA;
+}
+::-webkit-scrollbar-thumb {
+  background: #2A0E4D;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #C9A227;
+}
+
+.wejhat-btn-primary {
+  background-color: #2A0E4D;
+  color: #C9A227;
+  border: 1.5px solid #C9A227;
+  transition: all 0.25s ease;
+}
+.wejhat-btn-primary:hover {
+  background-color: #C9A227;
+  color: #2A0E4D;
+  border-color: #2A0E4D;
+}
+
+.wejhat-badge-gold {
+  background-color: #2A0E4D;
+  color: #C9A227;
+  border: 1px solid #C9A227;
+}
+
+.wejhat-card {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(42, 14, 77, 0.12);
+  border-radius: 1.5rem;
+  transition: all 0.25s ease;
+}
+.wejhat-card:hover {
+  border-color: #C9A227;
+  box-shadow: 0 14px 28px -8px rgba(42, 14, 77, 0.14);
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 40s linear infinite;
+}
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes damasceneDrift {
+  0% { transform: translate3d(0px, 0px, 0); }
+  100% { transform: translate3d(96px, 96px, 0); }
+}
+@keyframes sweepLineDiagonal {
+  0% { transform: translateX(-120%) rotate(-18deg); }
+  100% { transform: translateX(220%) rotate(-18deg); }
+}
+@keyframes spinSlowStar {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.08); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+.animate-damascene-drift {
+  animation: damasceneDrift 14s linear infinite;
+}
+.animate-sweep-line {
+  animation: sweepLineDiagonal 9s linear infinite;
+}
+.animate-spin-star {
+  animation: spinSlowStar 24s linear infinite;
+}
+
+@keyframes damasceneLineFlow {
+  0% { stroke-dashoffset: 240; }
+  100% { stroke-dashoffset: 0; }
+}
+.animate-damascene-flow {
+  stroke-dasharray: 28 32;
+  animation: damasceneLineFlow 8s linear infinite;
+}
+.animate-damascene-flow-reverse {
+  stroke-dasharray: 20 28;
+  animation: damasceneLineFlow 10s linear infinite reverse;
+}
